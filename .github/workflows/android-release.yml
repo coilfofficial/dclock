@@ -1,4 +1,4 @@
-name: Build Signed dClock
+name: Build dClock
 
 on:
   workflow_dispatch:
@@ -50,27 +50,13 @@ jobs:
           fi
           chmod +x ./gradlew
 
-      - name: Decode Keystore (if configured)
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
-            echo "KEYSTORE_PATH=$(pwd)/release.keystore" >> $GITHUB_ENV
-          fi
-
-      - name: Build Signed Release AAB & APK
-        env:
-          KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Build Release AAB & APK
         run: ./gradlew assembleRelease bundleRelease --stacktrace
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dClock-signed-artifacts
+          name: dClock-release-artifacts
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
