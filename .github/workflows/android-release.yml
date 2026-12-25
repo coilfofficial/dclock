@@ -2,6 +2,11 @@ name: Build dClock
 
 on:
   workflow_dispatch:
+    inputs:
+      clean_cache:
+        description: "Clear Gradle build outputs and transform caches before building"
+        type: boolean
+        default: false
   push:
     branches: [ main, master ]
     tags: [ "v*", "1b2v" ]
@@ -31,6 +36,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'workflow_dispatch' && inputs.clean_cache == true }}
 
       - name: Ensure Gradle Wrapper
         run: |
@@ -39,8 +46,25 @@ jobs:
           fi
           chmod +x ./gradlew
 
+      - name: Clean stale build outputs
+        if: github.event_name == 'workflow_dispatch' && inputs.clean_cache == true
+        run: |
+          rm -rf ~/.gradle/caches/transforms-* app/build build
+
       - name: Build Release AAB & APK
         run: ./gradlew assembleRelease bundleRelease --stacktrace
+
+      - name: Verify APK & AAB artifact sizes
+        shell: bash
+        run: |
+          ls -lh app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab
+          APK_PATH="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
+          AAB_PATH="$(ls app/build/outputs/bundle/release/*.aab | head -n1)"
+          APK_SIZE="$(stat -c%s "$APK_PATH")"
+          AAB_SIZE="$(stat -c%s "$AAB_PATH")"
+          echo "APK=$APK_PATH ($APK_SIZE bytes) | AAB=$AAB_PATH ($AAB_SIZE bytes)"
+          test "$APK_SIZE" -gt 500000
+          test "$AAB_SIZE" -gt 500000
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
