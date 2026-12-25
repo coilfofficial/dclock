@@ -1,29 +1,39 @@
-# dClock (`1b1v`)
+# dClock
 
-**COIL Foundation** tarafından geliştirilen, butonsuz, yatay (landscape) tam ekran Kotlin + Jetpack Compose dijital saat uygulaması.
+A minimalist, customizable, landscape-oriented Android clock app built with Kotlin and Jetpack Compose by **Coil Foundation**.
 
-## Özellikler
-- **Butonsuz Tam Ekran Arayüz:** Durum ve gezinme çubukları gizlenmiş saf siyah (`#000000`) arka plan, `FLAG_KEEP_SCREEN_ON` ekran açık tutma.
-- **Yüksek Tazeleme ve Milisaniye Akışı:** `HH:mm:ss:SSS` formatında saat gösterimi.
-- **Tarih ve Konum Bilgisi:** Sol üstte yerel tarih (`dd MMMM yyyy EEEE`), sağ altta IP tabanlı konum etiketi.
-- **Ağ Sapma Senkronizasyonu:** HTTP `Date` başlığı üzerinden sapma hesabı; ağ erişimi yoksa yerel saate güvenli geçiş.
-- **İsteğe Bağlı Ses:** Saniye geçişlerinde `app/src/main/res/raw/tick.mp3` varsa oynatma desteği.
+Designed for always-on desk or bedside displays, `dClock` runs in immersive full-screen mode with `FLAG_KEEP_SCREEN_ON`, fetches timezone/location data automatically via `ip-api.com`, and falls back seamlessly to system time when offline.
 
-## GitHub Actions ile Derleme ve İmzalama
-`.github/workflows/android-release.yml` iş akışı; `push`, `workflow_dispatch` ve `v*` / `1b1v` etiketlerinde çalışarak imzalı **APK** ve **AAB** üretir.
+## Features
 
-### Gerekli Repository Secrets
-| Secret Adı | Açıklama |
-| --- | --- |
-| `KEYSTORE_BASE64` | Base64 kodlanmış `.jks` / `.keystore` dosyası |
-| `KEYSTORE_ALIAS` | Anahtar takma adı (alias) |
-| `KEYSTORE_PASSWORD` | Keystore parolası |
-| `KEY_PASSWORD` | Anahtar parolası |
+- **Always-On Immersive Display:** Runs in landscape full-screen mode with system bars hidden and screen sleep prevented (`FLAG_KEEP_SCREEN_ON`).
+- **Automatic Time & Location Sync:** Uses `http://ip-api.com/json/?lang=en` to detect timezone and city/country with automatic fallback to local system time when offline.
+- **Custom Configuration (`clock.conf`):** Load user-defined themes to customize colors, fonts, font size, layout, and analog/digital display options.
+- **Google Fonts Support:** Automatically downloads and caches fonts defined in `clock.conf` for offline use.
+- **Digital & Analog Modes:** Clean monospace digital clock with optional `Canvas`-based analog clock overlay.
+- **Lightweight & Automated Builds:** Built with Gradle, Kotlin 2.0.20, Jetpack Compose, and GitHub Actions CI for generating release APKs and AABs.
 
-## Google Play Protect Hakkında Not
-- İmzasız veya debug APK'lar Google Play Protect tarafından sıkça engellenir.
-- Kalıcı bir **Release Keystore** ile imzalama (GitHub Secrets üzerinden) ilk adımı çözer.
-- Kişisel/kurumsal dağıtımlarda Play Protect uyarılarını en aza indirmek için tutarlı bir imzalama anahtarı kullanın, sürüm kodunu (`versionCode`) her yayında artırın ve mümkünse Play Console / kurumsal dağıtım kanalı tercih edin.
+## Tech Stack
 
-## Lisans
-Bu proje **MIT Lisansı** ile lisanslanmıştır. Telif hakkı **COIL Foundation**'a aittir (`LICENSE` dosyasına bakın).
+- **Language:** Kotlin
+- **UI:** Jetpack Compose (Material 3)
+- **Min SDK:** Android 8.0 (API 26)
+- **Target / Compile SDK:** Android 15 (API 35)
+- **Build System:** Gradle 8.9 (AGP 8.5.2)
+- **CI/CD:** GitHub Actions
+
+## Configuration (`clock.conf`)
+
+You can customize `dClock` by loading a `clock.conf` file using simple `key=value` syntax:
+
+```ini
+clock_color=#ff0045
+bg_color=#06053b
+date_color=#eda7ba
+accent_color=#d924d5
+font=JetBrains Mono
+font_size=84
+analog_enabled=true
+show_seconds=true
+show_date=true
+show_location=true
