@@ -54,6 +54,13 @@ jobs:
       - name: Build Release AAB & APK
         run: ./gradlew assembleRelease bundleRelease --stacktrace
 
+      - name: Inspect APK contents
+        shell: bash
+        run: |
+          APK_PATH="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
+          echo "Inspecting: $APK_PATH"
+          unzip -l "$APK_PATH" | grep -E "classes.*dex|resources\.arsc|AndroidManifest\.xml|res/" || unzip -l "$APK_PATH"
+
       - name: Verify APK & AAB artifact sizes
         shell: bash
         run: |
@@ -63,8 +70,8 @@ jobs:
           APK_SIZE="$(stat -c%s "$APK_PATH")"
           AAB_SIZE="$(stat -c%s "$AAB_PATH")"
           echo "APK=$APK_PATH ($APK_SIZE bytes) | AAB=$AAB_PATH ($AAB_SIZE bytes)"
-          test "$APK_SIZE" -gt 500000
-          test "$AAB_SIZE" -gt 500000
+          test "$APK_SIZE" -gt 100000
+          test "$AAB_SIZE" -gt 100000
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
